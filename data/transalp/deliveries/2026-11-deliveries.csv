@@ -1,0 +1,6 @@
+delivery_id,date,origin_warehouse,destination_store,pallets,planned_slot,actual_arrival,status
+TA-26-11-0001,2026-11-02,Saint-Quentin-Fallavier,ST-001,18,06:00-08:00,07:12,on_time
+TA-26-11-0002,2026-11-02,Saint-Quentin-Fallavier,ST-002,22,05:00-07:00,07:48,late
+TA-26-11-0003,2026-11-03,Lauwin-Planque,ST-003,15,06:00-08:00,06:41,on_time
+TA-26-11-0004,2026-11-03,Cestas,ST-004,12,07:00-09:00,08:05,on_time
+TA-26-11-0005,2026-11-04,Carquefou,ST-005,14,06:00-08:00,,cancelled

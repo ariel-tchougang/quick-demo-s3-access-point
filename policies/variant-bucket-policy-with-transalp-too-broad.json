@@ -1,0 +1,73 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GuardrailNoDirectAccessExceptDataAdmin",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::{{BUCKET}}",
+        "arn:aws:s3:::{{BUCKET}}/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "s3:DataAccessPointAccount": [
+            "{{DATALAKE_ACCOUNT}}",
+            "{{PARTNER_ACCOUNT}}"
+          ]
+        },
+        "ArnNotEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::{{DATALAKE_ACCOUNT}}:role/QuickDemo-DataAdmin"
+        }
+      }
+    },
+    {
+      "Sid": "DelegateToAccessPointsOfThisAccount",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::{{DATALAKE_ACCOUNT}}:root"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::{{BUCKET}}",
+        "arn:aws:s3:::{{BUCKET}}/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:DataAccessPointAccount": "{{DATALAKE_ACCOUNT}}"
+        }
+      }
+    },
+    {
+      "Sid": "DelegateToTransAlpAccessPointsLikeTheDocExample",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::{{PARTNER_ACCOUNT}}:root"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::{{BUCKET}}",
+        "arn:aws:s3:::{{BUCKET}}/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:DataAccessPointAccount": "{{PARTNER_ACCOUNT}}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+segment,description,members,avg_basket_eur,visits_per_month,churn_risk
+GOLD,Top 5 percent spenders,41200,142.80,4.6,low
+SILVER,Regular weekly shoppers,186500,78.40,3.9,low
+BRONZE,Occasional shoppers,402300,46.10,1.4,medium
+DORMANT,No visit in 90 days,128900,0.00,0.0,high
+NEW,Joined in the last 30 days,23400,51.70,2.1,medium

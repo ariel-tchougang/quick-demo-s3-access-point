@@ -1,0 +1,6 @@
+campaign_id,name,channel,start_date,end_date,budget_eur,impressions,clicks,conversions
+CMP-2026-401,Black Friday Early Access,email,2026-11-17,2026-11-27,45000,1250000,38400,2910
+CMP-2026-402,Black Friday Social,social,2026-11-20,2026-11-30,120000,8400000,96500,4120
+CMP-2026-403,Christmas Gift Guide,display,2026-12-01,2026-12-24,80000,5100000,41200,1980
+CMP-2026-404,Loyalty Double Points,app_push,2026-12-05,2026-12-15,15000,640000,52300,6840
+CMP-2026-405,January Sales Teaser,email,2026-12-26,2027-01-07,30000,980000,27100,1450

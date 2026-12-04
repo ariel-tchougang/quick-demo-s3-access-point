@@ -1,0 +1,46 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "FinanceCanListItsFolder",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::{{DATALAKE_ACCOUNT}}:role/QuickDemo-Finance" },
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap",
+      "Condition": { "StringLike": { "s3:prefix": ["finance/", "finance/*"] } }
+    },
+    {
+      "Sid": "FinanceCanReadAndUploadInItsFolder",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::{{DATALAKE_ACCOUNT}}:role/QuickDemo-Finance" },
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap/object/finance/*"
+    },
+    {
+      "Sid": "GuardrailOnlyFinanceUsesThisDoor",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap",
+        "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap/object/*"
+      ],
+      "Condition": { "ArnNotEquals": { "aws:PrincipalArn": "arn:aws:iam::{{DATALAKE_ACCOUNT}}:role/QuickDemo-Finance" } }
+    },
+    {
+      "Sid": "GuardrailNoObjectOutsideTheFinanceFolder",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "NotResource": "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap/object/finance/*"
+    },
+    {
+      "Sid": "GuardrailNoListingOutsideTheFinanceFolder",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:{{REGION}}:{{DATALAKE_ACCOUNT}}:accesspoint/finance-ap",
+      "Condition": { "StringNotLike": { "s3:prefix": ["finance/", "finance/*"] } }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Quick demo - S3 Access Points, PARTNER account (account 2, external client TransAlp). The role
+  of the partner's team. The cross-account access point is NOT created here: it is created
+  live in the console of this account.
+
+Parameters:
+  DataLakeBucketName:
+    Type: String
+    Description: Name of the data lake bucket in account 1 (quick-demo-datalake-<account1>-<region>)
+  AccessPointName:
+    Type: String
+    Default: transalp-ap
+    Description: Name of the access point that will be created in the console of this account
+
+Resources:
+  # The partner manages its own IAM. Its admin grants "everything behind our access point":
+  # it doesn't know (and doesn't have to know) how the data lake is organized. The data lake
+  # owner can therefore only rely on its bucket policy (optional variant of the demo).
+  TransAlpRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: QuickDemo-TransAlp
+      Description: Quick demo S3 Access Points - external client TransAlp
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'   # console "Switch role"
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: UseOurDataLakeAccessPoint
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ConsoleNavigation
+                Effect: Allow
+                Action:
+                  - s3:ListAllMyBuckets
+                  - s3:ListAccessPoints
+                  - s3:GetAccessPoint
+                  - s3:GetAccessPointPolicy
+                  - s3:GetAccessPointPolicyStatus
+                  - s3:GetAccountPublicAccessBlock
+                Resource: '*'
+              # Both the access point ARN and the bucket ARN: the request goes through the
+              # access point of this account, and reaches the bucket of account 1.
+              - Sid: ListThroughOurAccessPoint
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:${AWS::Region}:${AWS::AccountId}:accesspoint/${AccessPointName}'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${DataLakeBucketName}'
+              - Sid: ReadAndUploadThroughOurAccessPoint
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:${AWS::Region}:${AWS::AccountId}:accesspoint/${AccessPointName}/object/*'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${DataLakeBucketName}/*'
+
+Outputs:
+  TransAlpRoleArn:
+    Value: !GetAtt TransAlpRole.Arn

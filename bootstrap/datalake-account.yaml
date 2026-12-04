@@ -1,0 +1,112 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Quick demo - S3 Access Points, DATA LAKE account (account 1). The data lake bucket and the
+  roles of the internal clients (Marketing, Finance) and of the data admin. The bucket policy
+  and the access points are NOT created here: they are created live in the console.
+
+Resources:
+  # SSE-S3 on purpose: with the AWS managed KMS key (aws/s3), the cross-account part would fail,
+  # because the key policy of an AWS managed key can't be changed to allow another account.
+  DataLakeBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketName: !Sub 'quick-demo-datalake-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced   # files uploaded by the partner belong to the data lake
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Internal clients. DELIBERATELY BROAD permissions (AmazonS3ReadOnlyAccess), as often in real
+  # life: the client teams manage their own IAM, the data lake team doesn't. Step 1 of the demo
+  # shows the consequence (Marketing reads the Finance payroll); the data lake then protects
+  # itself on the resource side only (bucket policy + access point policies).
+  MarketingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: QuickDemo-Marketing
+      Description: Quick demo S3 Access Points - internal client Marketing
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'   # console "Switch role"
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonS3ReadOnlyAccess'
+      Policies:
+        - PolicyName: UploadObjects   # lets the client drop a file in its folder (optional step)
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: '*'
+
+  FinanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: QuickDemo-Finance
+      Description: Quick demo S3 Access Points - internal client Finance
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonS3ReadOnlyAccess'
+      Policies:
+        - PolicyName: UploadObjects
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: '*'
+
+  # The only principal allowed to read the bucket directly (exception in the bucket policy).
+  DataAdminRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: QuickDemo-DataAdmin
+      Description: Quick demo S3 Access Points - data lake administrator (direct bucket access)
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonS3ReadOnlyAccess'
+      Policies:
+        - PolicyName: ManageDataLakeObjects
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub '${DataLakeBucket.Arn}/*'
+
+Outputs:
+  BucketName:
+    Value: !Ref DataLakeBucket
+  MarketingRoleArn:
+    Value: !GetAtt MarketingRole.Arn
+  FinanceRoleArn:
+    Value: !GetAtt FinanceRole.Arn
+  DataAdminRoleArn:
+    Value: !GetAtt DataAdminRole.Arn

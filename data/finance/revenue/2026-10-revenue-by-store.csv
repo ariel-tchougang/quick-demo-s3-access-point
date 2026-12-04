@@ -1,0 +1,7 @@
+store_id,store,region,revenue_eur,revenue_n_minus_1_eur,gross_margin_pct,footfall
+ST-001,Lyon Part-Dieu,Auvergne-Rhone-Alpes,4820000,4610000,31.2,312000
+ST-002,Marseille Prado,Provence-Alpes-Cote d'Azur,3910000,4020000,29.8,268000
+ST-003,Lille Euralille,Hauts-de-France,3450000,3280000,30.5,241000
+ST-004,Bordeaux Lac,Nouvelle-Aquitaine,2980000,2870000,32.1,198000
+ST-005,Nantes Atlantis,Pays de la Loire,2760000,2810000,30.9,187000
+ST-006,E-commerce,National,6140000,5320000,24.7,0

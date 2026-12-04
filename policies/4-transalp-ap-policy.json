@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TransAlpTeamUsesOurAccessPoint",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::{{PARTNER_ACCOUNT}}:role/QuickDemo-TransAlp" },
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:{{REGION}}:{{PARTNER_ACCOUNT}}:accesspoint/transalp-ap",
+        "arn:aws:s3:{{REGION}}:{{PARTNER_ACCOUNT}}:accesspoint/transalp-ap/object/*"
+      ]
+    }
+  ]
+}
